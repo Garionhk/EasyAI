@@ -1,5 +1,7 @@
 # EasyAI
 
+📺 Video walkthrough: https://youtu.be/dyJ3Jgx1m4E
+
 **v1.2.3** · Windows · Apache 2.0
 
 A simple desktop front end for ComfyUI, for people who just want to make
