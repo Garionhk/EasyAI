@@ -2,7 +2,7 @@
 
 📺 Video walkthrough: https://youtu.be/dyJ3Jgx1m4E
 
-**v1.2.3** · Windows · Apache 2.0
+**v1.3.1** · Windows · Apache 2.0
 
 A simple desktop front end for ComfyUI, for people who just want to make
 something without learning the node graph. Pick a style, type what you want,
@@ -54,6 +54,37 @@ console window. If Python is missing or too old it says so and links the
 download. `EasyAISetup.bat` and `EasyAI Studio.bat` start the other two.
 
 ---
+
+## What's new in v1.3.1
+
+- **MiniMax H3 videos render again.** ComfyUI changed how H3's last layer is
+  called, and the pinned Spectrum add-on (0.2.27) stopped the render after the
+  first step with *"incomplete PDD projection contract"*. Setup now installs
+  Spectrum 0.2.30, which knows the new form.
+- **The right Turbo LoRA for the H3 model.** Text to Video, Image to Video and
+  First/Last Frame now use the *pruned* build of the same v4 LoRA. The full one
+  carried 51 pieces the pruned H3 model has no room for; ComfyUI skipped them
+  and filled its log with *"ERROR lora ... adaln_proj"*. The rest of the LoRA is
+  identical, and the download is 160 MB smaller.
+
+## What's new in v1.3.0
+
+- **ComfyUI 0.48.2.** EasyAI Setup installs it, or moves an existing ComfyUI
+  to it. 0.48 is the first ComfyUI that runs **Ideogram 4.6**, which
+  [EasyCanvas](https://github.com/Garionhk/EasyIdeogram) 1.1.0 now uses, and
+  0.48.1 adds the fix for RTX 20-series cards crashing in it. GitHub publishes
+  no portable archive for 0.48.1 or 0.48.2, so Setup unpacks the checked
+  v0.48.0 portable and then pins it to the 0.48.2 commit.
+- **One ComfyUI for the whole family.** EasyAI, EasyAI - H3 Image,
+  EasyAIEdit, EasyCanvas, EasyMiniDirector and EasyUpscaler (formerly
+  RealVSR) are all tested on this same 0.48.2, with every one of their
+  workflows checked against it, so one Setup run brings all of them up to
+  date at once. Add-ons stay at their tested versions.
+- **Line endings no longer block a ComfyUI move.** GitHub's portable archive
+  writes its files with Windows line endings, which git took for local edits,
+  so moving a fresh install from the v0.48.0 archive to 0.48.2 stopped with
+  *"10 conflicts prevent checkout"*. Files that differ only in line endings are
+  now restored first; a file you really edited still stops the move.
 
 ## What's new in v1.2.3
 
@@ -616,8 +647,9 @@ is, then Install.
 **What it installs** is fixed by `setup/catalog.json`, never "whatever is
 newest", so a viewer can't end up with a combination nobody has tested:
 
-- **ComfyUI 0.45.0.** The official Windows portable (NVIDIA), checked against
-  GitHub's SHA-256 before seven minutes of unpacking, then pinned to the exact
+- **ComfyUI 0.48.2.** The official Windows portable (NVIDIA) — v0.48.0's,
+  the newest one GitHub publishes an archive for — checked against GitHub's
+  SHA-256 before seven minutes of unpacking, then pinned to the exact 0.48.2
   commit.
 - **Only the add-ons the chosen workflows need**, each at the version or
   commit it was tested with — 9 across all three groups, not the nearly 50
@@ -631,15 +663,15 @@ carries on where it left off — part-finished downloads included.
 
 Point Setup at a folder holding a ComfyUI and it says what it found:
 
-- *ComfyUI 0.45.0 will be installed here* — an empty folder.
-- *✓ ComfyUI 0.45.0 is already here, with EasyAI's add-ons at their tested
+- *ComfyUI 0.48.2 will be installed here* — an empty folder.
+- *✓ ComfyUI 0.48.2 is already here, with EasyAI's add-ons at their tested
   versions* — nothing to do.
-- *Found ComfyUI 0.42.1 here. EasyAI is tested with 0.45.0.* — with a switch:
+- *Found ComfyUI 0.45.0 here. EasyAI is tested with 0.48.2.* — with a switch:
   **Update ComfyUI and EasyAI's add-ons to the tested versions**.
 
 The switch is on for an older ComfyUI and off for a newer one, since someone
 chose that version. Before anything starts, a summary lists exactly what will
-happen — *Move ComfyUI from 0.42.1 to 0.45.0*, *Bring 1 add-on to its tested
+happen — *Move ComfyUI from 0.45.0 to 0.48.2*, *Bring 1 add-on to its tested
 version*, *Download 4 models*.
 
 How the update behaves:

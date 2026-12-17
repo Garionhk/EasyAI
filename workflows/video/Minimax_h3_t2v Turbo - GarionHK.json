@@ -244,7 +244,7 @@
   },
   "105:663": {
     "inputs": {
-      "lora_name": "minimax h3\\minimax_h3_turbo_v4_step600.safetensors",
+      "lora_name": "minimax h3\\minimax_h3_turbo_v4_step600_pruned_comfyui.safetensors",
       "strength_model": 1,
       "model": [
         "105:6",

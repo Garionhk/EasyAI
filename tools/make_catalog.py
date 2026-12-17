@@ -61,29 +61,36 @@ GATED_REPOS = (
 #: release, not whatever this machine happens to run: the machine that builds
 #: the catalogue may be a few commits ahead (it was 19 past v0.42.0), and
 #: pinning that would hand everyone a build nobody published.
+#:
+#: 0.48.2 (EasyAI 1.3.0): the first ComfyUI with Ideogram 4.6 is 0.48.0, and
+#: 0.48.1 adds the workaround for Turing (RTX 20-series) cards crashing in it.
+#: 0.48.1 and 0.48.2 are tagged releases without a portable of their own, so
+#: the archive below is v0.48.0's and the checkout is then moved to this
+#: commit - which pin_comfyui_commit does for every fresh install anyway.
 COMFYUI_PIN = {
-    "version": "0.45.0",
-    "commit": "989d93d0d968e704c589ce0146bb18c77f6b50cc",
+    "version": "0.48.2",
+    "commit": "d17e3b67206f516a278a7b4b22bd312cdb0ec2ca",
 }
 
-#: The portable to install: the v0.45.0 release. Sizes and hashes are GitHub's
-#: own (the release API's asset digests), so a truncated or substituted archive
-#: is refused before seven minutes of unpacking. ComfyUI's checkout is then
-#: pinned to the exact commit as well.
+#: The portable to install: the v0.48.0 release, the newest one GitHub
+#: publishes an archive for. Sizes and hashes are GitHub's own (the release
+#: API's asset digests), so a truncated or substituted archive is refused
+#: before seven minutes of unpacking. ComfyUI's checkout is then pinned to the
+#: exact commit above.
 PORTABLE = {
-    "release": "v0.45.0",
+    "release": "v0.48.0",
     "asset": "ComfyUI_windows_portable_nvidia.7z",
-    "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.45.0/"
+    "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.48.0/"
            "ComfyUI_windows_portable_nvidia.7z",
-    "bytes": 2071479423,
-    "sha256": "60c12e8c7af778047ad0413722dd3dc0f6ca773a41cbf5cb229ee9bc92c44a6f",
+    "bytes": 2049102226,
+    "sha256": "66356e4e1bf2271f1198c52c6b4260ed6efbc7b606c951aac53df21ab41d3d08",
     "cuda": "13.0",
     "fallback": {
         "asset": "ComfyUI_windows_portable_nvidia_cu126.7z",
-        "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.45.0/"
+        "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.48.0/"
                "ComfyUI_windows_portable_nvidia_cu126.7z",
-        "bytes": 1962803660,
-        "sha256": "e7d1be2bd81deec3f46a89e29b8c6826f45c05609f29d6681d7876f687d69d29",
+        "bytes": 1940385665,
+        "sha256": "0b30c6538e235521bf38e0cf751c45fb4bc756a1e8aaae4e3115cfd8c7e50684",
         "cuda": "12.6",
         "why": "for drivers too old for CUDA 13",
     },

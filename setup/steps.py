@@ -60,6 +60,14 @@ _NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 #: only the files that differ between the two versions, and refuses rather
 #: than overwrite anything the user changed. The current state is kept as a
 #: branch first, so the move can always be undone.
+#:
+#: "Changed" means changed in content. A file that differs from git's copy only
+#: in its line endings - which is every text file in GitHub's portable archive,
+#: written with CRLF over a checkout that stores LF - is restored from git
+#: first, so it does not block the move. Without that a *fresh* install could
+#: never leave the portable's own release: EasyAI 1.3.0 unpacks the v0.48.0
+#: archive and pins 0.48.2, and the ten files between them all "conflicted".
+#: A file with a real edit in it still stops the move, as before.
 _SWITCH = r"""
 import datetime, sys
 import pygit2
@@ -91,6 +99,21 @@ if not have(commit):
 if not have(commit):
     print("EASYAI-FAIL the pinned commit could not be fetched")
     sys.exit(2)
+
+def same_but_line_endings(path):
+    try:
+        entry = repo.head.peel(pygit2.Commit).tree[path]
+        stored = repo[entry.id].data
+        with open(repo.workdir + path, "rb") as f:
+            local = f.read()
+    except (KeyError, OSError, ValueError):
+        return False
+    return local != stored and local.replace(b"\r\n", b"\n") == stored.replace(b"\r\n", b"\n")
+
+eol_only = [path for path, flags in repo.status().items()
+            if flags & pygit2.GIT_STATUS_WT_MODIFIED and same_but_line_endings(path)]
+if eol_only:
+    repo.checkout_head(strategy=pygit2.GIT_CHECKOUT_FORCE, paths=eol_only)
 
 target = repo.get(commit)
 try:

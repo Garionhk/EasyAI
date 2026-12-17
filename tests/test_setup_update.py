@@ -317,8 +317,77 @@ def test_the_update_never_asks_for_latest():
 
     assert "master" not in steps._SWITCH
     assert "latest" not in steps._SWITCH.lower()
-    assert "GIT_CHECKOUT_SAFE" in steps._SWITCH
-    assert "GIT_CHECKOUT_FORCE" not in steps._SWITCH
+    assert "repo.checkout_tree(target, strategy=pygit2.GIT_CHECKOUT_SAFE)" in steps._SWITCH
+    # Forcing is allowed only for files proven to differ in line endings alone,
+    # and only by naming exactly those paths - never the whole tree.
+    assert steps._SWITCH.count("GIT_CHECKOUT_FORCE") == 1
+    assert "GIT_CHECKOUT_FORCE, paths=eol_only" in steps._SWITCH
+
+
+def _python_with_pygit2():
+    """A Python that has pygit2, as ComfyUI's portable does, or None."""
+    import shutil
+    import subprocess
+    candidates = [sys.executable,
+                  r"C:\AI ComfyUI - New Version\ComfyUI_windows_portable\python_embeded\python.exe"]
+    for python in candidates:
+        if Path(python).is_file() and shutil.which("git") and subprocess.run(
+                [python, "-s", "-c", "import pygit2"], capture_output=True).returncode == 0:
+            return python
+    return None
+
+
+def _two_commit_repo(tmp_path):
+    """A repo whose second commit edits a file, checked out at the first."""
+    import subprocess
+    repo = tmp_path / "ComfyUI"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "core.autocrlf=false",
+                                     "-c", "user.email=t@t", "-c", "user.name=t", *a],
+                                    capture_output=True, text=True, check=True).stdout.strip()
+    git("init", "-q")
+    (repo / "requirements.txt").write_bytes(b"torch\nnumpy\n")
+    git("add", "-A"); git("commit", "-qm", "one")
+    first = git("rev-parse", "HEAD")
+    (repo / "requirements.txt").write_bytes(b"torch\nnumpy\nav\n")
+    git("commit", "-qam", "two")
+    second = git("rev-parse", "HEAD")
+    git("checkout", "-q", first)
+    return repo, second
+
+
+def _switch(python, repo, commit):
+    import subprocess
+    from setup import steps
+    out = subprocess.run([python, "-s", "-c", steps._SWITCH, str(repo), commit, ""],
+                         capture_output=True, text=True).stdout
+    return out.strip().splitlines()[-1] if out.strip() else ""
+
+
+def test_line_endings_alone_do_not_block_the_move(tmp_path):
+    """GitHub's portable archive writes CRLF over a checkout that stores LF.
+
+    A fresh EasyAI 1.3.0 install unpacks the v0.48.0 archive and moves to the
+    0.48.2 commit; before this was handled, every file between the two
+    "conflicted" and the install failed with "10 conflicts prevent checkout".
+    """
+    python = _python_with_pygit2()
+    if python is None:
+        pytest.skip("no Python with pygit2 here")
+    repo, second = _two_commit_repo(tmp_path)
+    (repo / "requirements.txt").write_bytes(b"torch\r\nnumpy\r\n")
+    assert _switch(python, repo, second).startswith("EASYAI-OK")
+    assert (repo / "requirements.txt").read_bytes() == b"torch\nnumpy\nav\n"
+
+
+def test_a_real_local_edit_still_stops_the_move(tmp_path):
+    python = _python_with_pygit2()
+    if python is None:
+        pytest.skip("no Python with pygit2 here")
+    repo, second = _two_commit_repo(tmp_path)
+    (repo / "requirements.txt").write_bytes(b"torch\nnumpy\nmy-own-package\n")
+    assert _switch(python, repo, second).startswith("EASYAI-FAIL")
+    assert b"my-own-package" in (repo / "requirements.txt").read_bytes()
 
 
 # --- the install: add-ons ---------------------------------------------------------
